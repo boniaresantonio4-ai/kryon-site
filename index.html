@@ -277,6 +277,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:32px 0 42px;colo
 'use strict';
 /* ===== CONFIG ===== */
 const CONFIG={
+  apiBase:'https://definition-trek-presented-plus.trycloudflare.com',
   repo:'boniaresantonio4-ai/kryon-site',
   releaseTag:'v2.3.0',
   step1:'https://link-center.net/11212251/SDAkZbGfbwJm',
@@ -290,6 +291,7 @@ const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v)
 function getApiBase(){
   const saved=store.get('kryon.siteApi','');
   if(saved)return saved.replace(/\/+$/,'');
+  if(CONFIG.apiBase&&!CONFIG.apiBase.startsWith('__'))return CONFIG.apiBase.replace(/\/+$/,'');
   if(location.port==='8787')return '';
   return 'http://127.0.0.1:8787';
 }
@@ -304,7 +306,13 @@ async function api(path,opts={}){
   try{
     const headers={'Content-Type':'application/json'};
     if(opts.auth!==false){const tk=store.get('kryon.siteToken','');if(tk)headers.Authorization='Bearer '+tk;}
-    const r=await fetch(getApiBase()+path,{method:opts.method||'GET',headers,body:opts.body?JSON.stringify(opts.body):undefined,signal:ctl.signal});
+    let r;
+    try{
+      r=await fetch(getApiBase()+path,{method:opts.method||'GET',headers,body:opts.body?JSON.stringify(opts.body):undefined,signal:ctl.signal});
+    }catch(netErr){
+      const e=new Error('Servidor offline ou inacessível ('+getApiBase()+'). Se você é o dono, inicie: node server\\server.js');
+      e.status=0;throw e;
+    }
     const j=await r.json().catch(()=>({}));
     if(!r.ok){const e=new Error(j.message||('HTTP '+r.status));e.status=r.status;throw e;}
     return j;
