@@ -171,38 +171,13 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:32px 0 42px;colo
 
 <section class="blk wrap" id="download">
   <h2>DOWNLOAD <span class="g">GRÁTIS</span></h2>
-  <p class="sub">Crie a conta, complete os 2 passos (30s no timer) e baixe o Kryon.exe completo.</p>
+  <p class="sub">Download direto, sem conta e sem espera. Extraia o zip e rode o <span style="font-family:'JetBrains Mono'">Kryon.exe</span>.</p>
   <div class="card" style="max-width:760px;margin:0 auto;text-align:center">
     <div style="font-family:'Orbitron';font-size:19px;letter-spacing:1px">KRYON EXECUTOR <span style="background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent">v2.3.0</span></div>
     <div class="note" style="margin-top:6px">Windows 10/11 · 110 MB · inclui servidor Kryon API na pasta <span style="font-family:'JetBrains Mono'">server\</span></div>
-    <div id="dlAccessTxt" class="note" style="margin-top:12px;color:var(--amber)">🔒 Faça login para liberar o download.</div>
-
-    <div class="steps" style="justify-content:center">
-      <span class="step active" id="dlStep1">1 · Step 1</span>
-      <span class="step" id="dlStep2">2 · Próximo passo</span>
-      <span class="step" id="dlStep3">3 · Timer + resgatar</span>
-    </div>
-    <div id="dlFlow1">
-      <p class="note">Clique e complete o primeiro passo:</p>
-      <button class="btn primary" id="dlOpen1" style="margin-top:10px">Ir para o Step 1</button>
-    </div>
-    <div id="dlFlow2" class="hidden">
-      <p class="note">Click the button for go to the next step:</p>
-      <button class="btn primary" id="dlOpen2" style="margin-top:10px">Click the button for go to the next step</button>
-    </div>
-    <div id="dlFlow3" class="hidden">
-      <p class="note">Aguarde o timer e resgate sua key de 24h Premium:</p>
-      <div class="timerbox" id="dlTimer">0:30</div>
-      <div class="progress"><i id="dlBar"></i></div>
-      <button class="btn primary" id="dlClaim" disabled>Resgatar key grátis</button>
-      <div id="dlKeyBox" class="hidden">
-        <div class="reward-key" id="dlKeyValue">—</div>
-        <button class="btn" id="dlCopyKey">Copiar key</button>
-      </div>
-    </div>
-
-    <a class="btn primary lg big-dl shine" id="downloadBtn" href="#download" style="margin-top:22px;pointer-events:none;opacity:.45">⬇ BAIXAR KRYON.EXE</a>
-    <div class="note" style="margin-top:10px" id="dlHint">O download libera quando sua conta tiver Premium ativo (key grátis ou plano).</div>
+    <div id="dlAccessTxt" class="note" style="margin-top:14px;color:var(--green)">✅ Download direto e grátis — sem anúncio, sem timer, sem login.</div>
+    <a class="btn primary lg big-dl shine" id="downloadBtn" href="#download" style="margin-top:18px">⬇ BAIXAR KRYON.EXE</a>
+    <div class="note" style="margin-top:10px" id="dlHint">Na primeira abertura ele pede admin, instala e abre o executor. Conta é opcional (só pra key/favoritos).</div>
   </div>
 </section>
 
@@ -279,10 +254,7 @@ footer{border-top:1px solid var(--line);margin-top:70px;padding:32px 0 42px;colo
 const CONFIG={
   apiBase:'https://footage-income-falls-ottawa.trycloudflare.com',
   repo:'boniaresantonio4-ai/kryon-site',
-  releaseTag:'v2.3.0',
-  step1:'https://link-center.net/11212251/SDAkZbGfbwJm',
-  step2:'https://direct-link.net/11212251/6SFbTwmQROTZ',
-  timerSec:30
+  releaseTag:'v2.3.0'
 };
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -370,87 +342,18 @@ async function loadStats(){
   const ast=$('#apiStatusTxt');if(ast)ast.textContent=online?'· online ✓':'· offline';
 }
 
-/* ===== download / timer dos steps ===== */
-let dlClaim=null,dlTimerInt=null,dlStartedAt=0;
-function setDlStep(n){
-  $('#dlStep1').className='step'+(n===1?' active':n>1?' done':'');
-  $('#dlStep2').className='step'+(n===2?' active':n>2?' done':'');
-  $('#dlStep3').className='step'+(n===3?' active':'');
-  $('#dlFlow1').classList.toggle('hidden',n!==1);
-  $('#dlFlow2').classList.toggle('hidden',n!==2);
-  $('#dlFlow3').classList.toggle('hidden',n!==3);
-}
+/* ===== download direto (sem anúncio/timer) ===== */
 function refreshDownloadAccess(){
   const btn=$('#downloadBtn'),txt=$('#dlAccessTxt'),hint=$('#dlHint');
-  const url=downloadUrl();
-  btn.href=url;
-  if(hasPremium()){
-    btn.style.pointerEvents='auto';btn.style.opacity='1';
-    txt.style.color='var(--green)';txt.textContent='👑 Premium ativo até '+new Date(me.license.expiresAt).toLocaleDateString('pt-BR')+' — download liberado!';
-    hint.textContent='Clique em BAIXAR. Na primeira abertura o Kryon pede admin e instala sozinho.';
-  }else{
-    btn.style.pointerEvents='none';btn.style.opacity='.45';
-    txt.style.color='var(--amber)';
-    txt.textContent=me?'🔒 Complete os 2 steps + timer para liberar 24h Premium e baixar.':'🔒 Faça login (grátis) para liberar o download.';
-    hint.textContent='Sem conta? Crie uma grátis no Dashboard abaixo em 10 segundos.';
-  }
+  if(!btn)return;
+  btn.href=downloadUrl();
+  btn.style.pointerEvents='auto';btn.style.opacity='1';
+  if(txt){txt.style.color='var(--green)';txt.textContent=hasPremium()?'👑 Premium ativo até '+new Date(me.license.expiresAt).toLocaleDateString('pt-BR')+' — download liberado!':'✅ Download direto e grátis — sem anúncio, sem timer, sem login.';}
+  if(hint)hint.textContent='Na primeira abertura ele pede admin, instala e abre o executor. Conta é opcional (só pra key/favoritos).';
 }
-$('#dlOpen1').onclick=async()=>{
-  if(!me){toast('Entre na sua conta primeiro (Dashboard abaixo).','warn');location.hash='dashboard';return;}
-  window.open(CONFIG.step1,'_blank','noopener');
-  setDlStep(2);
-  try{const r=await api('/auth/free-key/start',{method:'POST',body:{}});dlClaim=r;if(r)toast('Step 1 aberto ✓ — claim iniciado no servidor.','ok');}
-  catch(e){clogless(e);}
-  function clogless(e){ if(e&&e.status)toast('Servidor: '+e.message,'warn'); }
-};
-$('#dlOpen2').onclick=()=>{
-  window.open(CONFIG.step2,'_blank','noopener');
-  setDlStep(3);
-  dlStartedAt=Date.now();
-  const total=CONFIG.timerSec;let left=total;
-  const tEl=$('#dlTimer'),bar=$('#dlBar'),claim=$('#dlClaim');
-  claim.disabled=true;
-  clearInterval(dlTimerInt);
-  const paint=()=>{
-    tEl.textContent='0:'+String(Math.max(0,left)).padStart(2,'0');
-    bar.style.width=((total-left)/total*100)+'%';
-  };
-  paint();
-  dlTimerInt=setInterval(()=>{
-    left--;
-    paint();
-    if(left<=0){
-      clearInterval(dlTimerInt);
-      claim.disabled=false;
-      tEl.textContent='LIBERADO 🎉';
-      toast('Timer concluído — resgate sua key!','ok');
-    }
-  },1000);
-};
-$('#dlClaim').onclick=async()=>{
-  if(!me)return;
-  let key=null;
-  if(dlClaim&&store.get('kryon.siteToken','')){
-    try{
-      const r=await api('/auth/free-key/claim',{method:'POST',body:{claimId:dlClaim.claimId,nonce:dlClaim.nonce,hwid:getHWID()}});
-      key=r.key;
-      if(r.user){me=r.user;store.set('kryon.siteUser',me);refreshProfile();}
-    }catch(e){
-      toast('Servidor: '+(e.message||'erro'),'err');return;
-    }
-  }
-  if(!key){toast('Sem conexão com o servidor para validar — tente de novo com a Kryon API online.','warn');return;}
-  $('#dlKeyValue').textContent=key;
-  $('#dlKeyBox').classList.remove('hidden');
-  $('#dlClaim').disabled=true;
-  refreshDownloadAccess();
-  toast('👑 You completed all the steps — 24h Premium liberadas!','ok');
-  loadStats();
-};
-$('#dlCopyKey').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('#dlKeyValue').textContent);toast('Key copiada!','ok');}
-  catch(e){toast('Copie manualmente: '+$('#dlKeyValue').textContent,'warn');}
-};
+$('#downloadBtn')&&($('#downloadBtn').addEventListener('click',()=>loadStats()));
+/* steps/timer removidos do site — download direto */
+/* (claim de key grátis continua só no executor) */
 
 /* ===== auth / dashboard ===== */
 async function doRegister(){
